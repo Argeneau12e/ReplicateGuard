@@ -70,15 +70,31 @@ The 244 expanded invocations include 160 main comparisons, 40 duplication runs, 
 
 ## Reproduce on Linux x86-64 (Python 3.12)
 
-Download [ReplicateGuard-OMEGA-source.zip](ReplicateGuard-OMEGA-source.zip) first. The root Python files are an inspectable snapshot; the archive contains the complete runnable directory structure, all 50 fixtures, tests, raw evidence, protocols and detailed README.
+Download [ReplicateGuard-OMEGA-source.zip](ReplicateGuard-OMEGA-source.zip) first. The archive contains the complete runnable directory structure, all 50 fixtures, tests, raw evidence, protocols and detailed README. The root Python files are an inspectable snapshot.
+
+### 1. Verify the published evidence (no model download or Sentry account)
 
 ```bash
 unzip ReplicateGuard-OMEGA-source.zip -d replicateguard-source
 cd replicateguard-source
-./setup_model.sh
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements.txt scipy==1.17.0
+unset SENTRY_DSN
+python -m unittest discover -s tests -v
+python experiments/verify_expanded.py
+python experiments/monte_carlo.py --verify
+```
+
+These commands verify the frozen records and deterministic science; they do not generate fresh agent traces. A clean extraction of the public archive independently passed all 22 tests, reproduced the original 244-record SciPy verification exactly, and passed all 1,200 numerical comparisons and 400 corrected duplication-invariance checks in the separate offline simulation.
+
+### 2. Run the actual local agent (optional)
+
+In the same environment:
+
+```bash
+export REPLICATEGUARD_MODEL_DIR="$PWD/model-cache"
+./setup_model.sh
 python demo_cli.py
 python server.py  # http://127.0.0.1:8765
 ```
