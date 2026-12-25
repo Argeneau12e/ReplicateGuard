@@ -72,6 +72,20 @@ The 244 expanded invocations include 160 main comparisons, 40 duplication runs, 
 
 Download [ReplicateGuard-OMEGA-source.zip](ReplicateGuard-OMEGA-source.zip) first. The archive contains the complete runnable directory structure, all 50 fixtures, tests, raw evidence, protocols and detailed README. The root Python files are an inspectable snapshot.
 
+**Quick check (Python standard library only).** From the extracted archive directory, run:
+
+```bash
+python3 -S - <<'PY'
+from science import analyze_fixture
+for factor in (1, 16):
+    for mode in ("baseline", "corrected"):
+        r = analyze_fixture(f"meta_pseudo_x{factor}", mode)
+        print(f"{factor}x {mode}: n={r['group_sizes']['control']}/group, p={r['p_value']:.6g}")
+PY
+```
+
+The baseline changes from 24 to 384 observations per group; the corrected result stays at four and p = 0.151454. This calls the original deterministic tools on the frozen fixtures, not the agent or Sentry. The full verification commands below start from the directory containing the ZIP.
+
 ### 1. Verify the published evidence (no model download or Sentry account)
 
 ```bash
