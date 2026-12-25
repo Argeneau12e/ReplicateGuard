@@ -10,7 +10,7 @@
 
 **A successful AI tool call can produce a scientifically wrong answer.**
 
-[Interactive evidence hub](https://replicateguard-evidence.curiousbrass64.chatgpt.site/) · [3:07 narrated investigation](https://replicateguard-evidence.curiousbrass64.chatgpt.site/#film-final) · [DEV challenge submission](https://dev.to/samuel_oduntan/my-ai-agent-mistook-copied-lab-readings-for-evidence-sentry-showed-why-3amb) · [Download complete source](ReplicateGuard-OMEGA-source.zip)
+[Interactive evidence hub](https://replicateguard-evidence.curiousbrass64.chatgpt.site/) · [3:07 narrated investigation](https://replicateguard-evidence.curiousbrass64.chatgpt.site/#film-final) · [DEV challenge submission](https://dev.to/samuel_oduntan/my-ai-agent-mistook-copied-lab-readings-for-evidence-sentry-showed-why-3amb) · [Download complete source](https://replicateguard-evidence.curiousbrass64.chatgpt.site/assets/ReplicateGuard-OMEGA-source.zip)
 
 ReplicateGuard is an educational research-data audit agent built for the Sentry Agent Tracing Challenge. It reproduces an established statistical error called [pseudoreplication](https://doi.org/10.1371/journal.pbio.2005282): treating repeated measurements as independent biological samples. It uses a local Qwen2.5-0.5B-Instruct model, Python, llama.cpp and Sentry's Agent Tracing.
 
