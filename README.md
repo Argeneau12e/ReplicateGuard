@@ -72,6 +72,8 @@ The 244 expanded invocations include 160 main comparisons, 40 duplication runs, 
 
 Download [ReplicateGuard-OMEGA-source.zip](ReplicateGuard-OMEGA-source.zip) first. The archive contains the complete runnable directory structure, all 50 fixtures, tests, raw evidence, protocols and detailed README. The root Python files are an inspectable snapshot.
 
+**Archive documentation note:** The historical protocol references two planning documents (`research/heldout-design.md` and `research/expanded-protocol.md`) that are not included in the published ZIP. For the inspectable split and study evidence, use `docs/benchmark-protocol.md`, `fixtures/heldout/{catalog.json,manifest.json,generate.py}`, `fixtures/metamorphic/{catalog.json,manifest.json,generate.py}` and `evidence/expanded.jsonl` inside the extracted archive. These establish the distributed design and reproducible data, not an independently timestamped preregistration.
+
 **Quick check (Python standard library only).** From the extracted archive directory, run:
 
 ```bash
