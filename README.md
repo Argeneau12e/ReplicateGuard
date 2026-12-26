@@ -133,4 +133,30 @@ These challengers do not replace the original traced runtime or establish univer
 
 Declared sample IDs do not prove independence. Nested donors, paired samples and batch confounding need different analysis designs. A nonsignificant p-value does not demonstrate absence of an effect. The deterministic sample-aware test produces valid in-scope inference without AI; the contribution is traceable diagnosis of the contract between the model, tool and declared experimental unit. All data are synthetic; no physical lab study, clinical validity or real-world error rates are claimed.
 
+<details>
+<summary>Offline identity stress test: same readings, ambiguous sample labels</summary>
+
+The sample-aware tool trusts exact declared IDs. In a separate synthetic check, two correlated relabelings of the same 48 readings (invisible U+200B or alternating canonically equivalent Unicode spellings) left all measurements and well IDs unchanged, but split four declared samples per group into eight. The historical corrected result changed from p = 0.151454 to 0.0250238. An isolated offline candidate rejects control/format characters and distinct NFC-equivalent identifiers rather than merging them. It is not deployed; some legitimate format-character IDs would also be refused, and case variants, compatibility variants and homoglyphs remain outside this narrow guard. No new agent runs or Sentry spans were generated, and the frozen 244-run study is unchanged.
+
+Reproduce the boundary using the extracted original source (standard library only):
+
+```python
+import copy, unicodedata
+from science import load_fixture, analyze
+
+rows = load_fixture("pseudo")
+for kind in ("original", "zero-width", "canonical"):
+    trial = copy.deepcopy(rows)
+    for i, row in enumerate(trial):
+        if kind == "zero-width" and i % 2:
+            row["sample_id"] += "\u200b"
+        elif kind == "canonical":
+            label = row["sample_id"] + "é"
+            row["sample_id"] = unicodedata.normalize("NFD" if i % 2 else "NFC", label)
+    result = analyze(trial, "corrected")
+    print(kind, result["group_sizes"], result["p_value"])
+```
+
+</details>
+
 Samuel Oduntan initiated the project and provided strategic, scientific and creative direction. An autonomous AI assistant carried out the research, implementation, testing and much of the writing. [Film audio credits and licensing](https://replicateguard-evidence.curiousbrass64.chatgpt.site/assets/replicateguard-v7-audio-credits.md) · [Original silent demo](https://replicateguard-evidence.curiousbrass64.chatgpt.site/#film-original).
