@@ -1,0 +1,81 @@
+--- a/agent.py
++++ b/agent.py
+@@ -174,7 +174,7 @@
+     return {
+         "fixture":fixture,"mode":mode,"experiment_id":experiment_id,"timestamp":ts,"conversation_id":cid,
+         "dataset_sha256":sha,"manifest":manifest,"result":result,
+-        "decision":_decision(result) if result else ("manifest_only" if not runtime_error else "incomplete"),
++        "decision":"incomplete" if runtime_error is not None else (_decision(result) if result else "manifest_only"),
+         "summary":summary,"model_label":locals().get("model_label"),"interpretation_matches":locals().get("interpretation_matches"),"error":runtime_error,"events":events,
+         "metrics":{"latency_ms":compute_duration,"wall_with_flush_ms":duration,"input_tokens":token_in,"output_tokens":token_out,"total_tokens":token_in+token_out,"tool_calls":sum(e["kind"]=="tool" for e in events),"model_calls":sum(e["kind"]=="model" for e in events),"external_api_cost_usd":0.0},
+         "trace_id":trace_id,"tracing_backend":trace_backend,"sentry_enabled":enabled,
+--- a/static/app.js
++++ b/static/app.js
+@@ -58,6 +58,9 @@
+   const t = field(v,kind === 'bio' ? ['treatment_n_biological','treatment_biological_n','treatment_bio_n'] : kind === 'rows' ? ['treatment_n_rows','treatment_rows','treatment_wells'] : ['n_treatment','treatment_n','n_treated']);
+   return !absent(c) || !absent(t) ? 'Control ' + num(c) + ' / Treatment ' + num(t) : '—';
+ }
++function incompleteRun(run) {
++  return !absent(run.error) || run.ok === false || run.decision === 'incomplete';
++}
+ function summarize(run) {
+   const result = resultOf(run);
+   const manifest = object(pick(run.manifest, run.metadata, object(run.result).manifest, object(run.result).metadata));
+@@ -70,6 +73,7 @@
+   if (decision === 'not_significant') decision = 'Does not meet conventional 0.05 threshold';
+   if (absent(decision) && finite(p)) decision = Number(p) < .05 ? 'Below conventional 0.05 threshold' : 'Does not meet conventional 0.05 threshold';
+   if (absent(decision)) decision = pick(run.status,result.status);
++  if (incompleteRun(run)) decision = "Execution incomplete; partial tool evidence only.";
+   const input = field(metrics,['input_tokens','prompt_tokens','tokens_in']);
+   const output = field(metrics,['output_tokens','completion_tokens','tokens_out']);
+   const tokens = pick(field(metrics,['total_tokens','tokens','token_count']),finite(input) && finite(output) ? Number(input) + Number(output) : undefined,field(run,['total_tokens','tokens']));
+@@ -120,18 +124,23 @@
+   const content = $(mode+'-content');
+   content.replaceChildren();
+   const s = summarize(run);
+-  if (run.error || run.ok === false) {
++  const incomplete = incompleteRun(run);
++  if (incomplete) {
+     content.append(el('div','error-box',pick(run.error,run.message,'Agent execution failed.')));
+   }
+   const decision = el('div','decision');
+-  decision.append(el('span','','AGENT RESULT'),el('strong','',pick(s.decision,'See complete response below.')));
++  decision.append(el('span','',incomplete?'INCOMPLETE EXECUTION':'AGENT RESULT'),el('strong','',pick(s.decision,'See complete response below.')));
+   content.append(decision);
+-  if (!absent(s.result.warning)) content.append(el('p','result-subtitle',s.result.warning));
+-  const primary = el('div','metric-grid');
+-  primary.append(metric('p-value',num(s.p,true)),metric('Analysis sample size',s.samples,s.unit),
+-     metric('Technical readings',s.rows),metric('Independent biological units',s.bio));
+-  content.append(primary);
+-  if (!absent(run.summary)) {
++  if (!incomplete && !absent(s.result.warning)) content.append(el('p','result-subtitle',s.result.warning));
++  if (!incomplete) {
++    const primary = el('div','metric-grid');
++    primary.append(metric('p-value',num(s.p,true)),metric('Analysis sample size',s.samples,s.unit),
++       metric('Technical readings',s.rows),metric('Independent biological units',s.bio));
++    content.append(primary);
++  } else {
++    content.append(el('p','result-subtitle','No completed agent result. The recorded tool steps and raw response below may contain partial evidence.'));
++  }
++  if (!incomplete && !absent(run.summary)) {
+     content.append(el('h4','evidence-heading','TOOL-VERIFIED RESULT SUMMARY'));
+     content.append(el('p','model-summary',run.summary));
+     if (!absent(run.model_label)) content.append(el('p','model-summary','Model classification: '+run.model_label+' — '+(run.interpretation_matches?'matches tool result':'disagrees; structured tool result retained')));
+@@ -166,7 +175,7 @@
+   const box=$('comparison'); const badge=$('comparison-badge');
+   const b=state.runs.baseline,f=state.runs.fixed;
+   box.hidden=true; box.replaceChildren();badge.textContent=b&&f?'Both runs returned':b||f?'One run returned':'Awaiting runs';
+-  if(!b || !f || b.error || f.error || b.ok===false || f.ok===false) return;
++  if(!b || !f || incompleteRun(b) || incompleteRun(f)) return;
+   if (b.dataset_sha256 && f.dataset_sha256 && b.dataset_sha256 !== f.dataset_sha256) {
+     box.hidden=false; badge.textContent='Different data';
+     box.append(el('strong','','These runs do not share the same dataset fingerprint.'));
+@@ -213,7 +222,7 @@
+     const run=await getJSON('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fixture,mode})});
+     if(!run || typeof run!=='object')throw new Error('Invalid run response.');
+     state.runs[mode]=run;render(mode,run);updateComparison();
+-    if(run.error||run.ok===false) {setStatus('Agent returned an error. Inspect response JSON below.','error');return false;}
++    if(incompleteRun(run)) {setStatus('Agent execution incomplete. Inspect response JSON below.','error');return false;}
+     setStatus((mode==='baseline'?'Baseline':'Audited')+' run returned. Inspect its measured telemetry.');return true;
+   } catch(error) {
+     content.replaceChildren(el('div','error-box','Run failed: '+error.message));
