@@ -117,6 +117,8 @@ python server.py  # http://127.0.0.1:8765
 
 Setup downloads pinned public [Qwen2.5-0.5B-Instruct GGUF](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) and [llama.cpp](https://github.com/ggml-org/llama.cpp) artifacts and verifies checksums. No paid model API is required. Set your own `SENTRY_DSN` locally for optional genuine telemetry; never commit credentials. Inference works offline after setup without a DSN.
 
+**Trace privacy:** This demonstration deliberately attaches synthetic messages and tool results. Disabling automatic GenAI content collection does not redact manually attached attributes in the pinned SDK; never substitute patient, specimen or confidential research data or secrets.
+
 Archive SHA-256: `54d31e455bcfc4a217b7227665f078a18ff1cb9c9bb61c97b70ba3590340a63f`.
 
 ## Further investigations (separate from the frozen benchmark)
