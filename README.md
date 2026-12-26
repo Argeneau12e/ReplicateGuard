@@ -64,7 +64,9 @@ Correctness below means structured-tool agreement with a frozen corrected refere
 | Median local compute time (main comparisons) | 1,366.72 ms | 1,278.19 ms |
 | External model API charges | $0 | $0 |
 
-The 244 expanded invocations include 160 main comparisons, 40 duplication runs, 28 compact ablations and 16 inspection/comparison turns. All 244 root trace IDs reconciled against actual Sentry records: **488 model calls · 244 tool calls · 65,662 measured tokens · zero runtime errors**. The project total of 276 includes 32 earlier pilot, benchmark and demonstration records. This reconciliation checks root-table counters, not every child-span attribute; repeats are not independent biological samples. Local computation has infrastructure and electricity costs.
+The 244 expanded invocations include 160 main comparisons, 40 duplication runs, 28 compact ablations and 16 inspection/comparison turns. All 244 root trace IDs reconciled against actual Sentry records: **488 model calls · 244 tool calls · 65,662 measured tokens · zero runtime errors**. The project total of 276 includes 32 earlier pilot, benchmark and demonstration records. The original reconciliation checked root-table counters; repeats are not independent biological samples. Local computation has infrastructure and electricity costs.
+
+**Native span audit (26 December):** Independently matched 1,700 selected native Sentry span records across those same 244 traces, including 1,456 child-parent links, all 488 model-call token pairs and 163 available p-values. The local ledger lacks literal span IDs, so the match uses trace ID, role and purpose; remote identity and links are checked internally. All 244 authoritative-label attributes were filtered by Sentry, not verified. No new executions or claim of biological independence. [Audit report](https://replicateguard-evidence.curiousbrass64.chatgpt.site/assets/sentry-expanded-v3-span-reconciliation-report.md) · [Sanitized native exports and two independent verifiers](https://replicateguard-evidence.curiousbrass64.chatgpt.site/assets/sentry-expanded-v3-span-audit.tar.gz).
 
 [Benchmark protocol](https://replicateguard-evidence.curiousbrass64.chatgpt.site/assets/docs--benchmark-protocol.md) · [Raw ledger](https://replicateguard-evidence.curiousbrass64.chatgpt.site/assets/expanded.jsonl) · [Independent numeric verification](https://replicateguard-evidence.curiousbrass64.chatgpt.site/assets/verification.json) · [Remote reconciliation](https://replicateguard-evidence.curiousbrass64.chatgpt.site/assets/sentry-expanded-v2-reconciliation-report.md)
 
@@ -87,6 +89,18 @@ PY
 ```
 
 The baseline changes from 24 to 384 observations per group; the corrected result stays at four and p = 0.151454. This calls the original deterministic tools on the frozen fixtures, not the agent or Sentry. The full verification commands below start from the directory containing the ZIP.
+
+**Verify the native Sentry span audit without model access.** Download the [audit supplement](https://replicateguard-evidence.curiousbrass64.chatgpt.site/assets/sentry-expanded-v3-span-audit.tar.gz) beside the original ZIP. From that directory (Python 3 standard library, unzip and tar):
+
+```bash
+unzip -p ReplicateGuard-OMEGA-source.zip evidence/expanded.jsonl > expanded-from-zip.jsonl
+tar -xzf sentry-expanded-v3-span-audit.tar.gz
+(cd span-audit && sha256sum -c SHA256SUMS.txt)
+(cd span-audit && python3 reconcile_spans.py --ledger ../expanded-from-zip.jsonl)
+(cd span-audit && python3 verify_independent.py --ledger ../expanded-from-zip.jsonl --source ../ReplicateGuard-OMEGA-source.zip)
+```
+
+The audit archive SHA-256 is `ae20eaea403bc3823c679829c2d6dfad59c5590b44e2bee6468da7ab87f1ec37`; the frozen ledger SHA-256 is `4cb75ddbf15b6b408c93ae7f969263fded9a812d2e78c3c18018adb85ff2f492`. Both verifiers passed with zero mismatches on a clean extraction. These are sanitized saved native Sentry exports, not a live API query or Sentry-signed attestation.
 
 ### 1. Verify the published evidence (no model download or Sentry account)
 
