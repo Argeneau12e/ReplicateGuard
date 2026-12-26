@@ -121,6 +121,29 @@ Setup downloads pinned public [Qwen2.5-0.5B-Instruct GGUF](https://huggingface.c
 
 Archive SHA-256: `54d31e455bcfc4a217b7227665f078a18ff1cb9c9bb61c97b70ba3590340a63f`.
 
+<details>
+<summary>Optional local-runtime hardening: incomplete execution</summary>
+
+An injected failure after a statistical tool result could leave the original local demo showing a partial p-value alongside an error, although the agent summary was incomplete. The separate [versioned patch](incomplete-execution-v1.patch) marks affected executions incomplete, hides the final-result panel and retains partial tool evidence in the events and raw JSON. Four injected post-tool failures were corrected; two earlier failure controls and three successful controls were unchanged. Two independent offline callback replays reproduced the semantics of all 244 frozen runs, which had no runtime errors. Handler, CLI and JavaScript DOM-stub tests passed; no fresh model inference, remote Sentry traces or rendered-browser QA are claimed. The frozen archive and public replay remain unchanged.
+
+Patch SHA-256: `a0af8e6f1c3ccc7e5fb7a73375e642e5d32680c72025e104ae9a850988d2918c`. From the repository directory containing the original ZIP, optionally reproduce and apply the patch to a fresh extraction (Git, Python 3 and Node required; no credentials or model download):
+
+```bash
+unzip ReplicateGuard-OMEGA-source.zip -d rg-patch-test
+python3 independent_failure_probe.py rg-patch-test
+node independent_local_ui_probe.js rg-patch-test/static/app.js rg-patch-test/evidence/expanded.jsonl
+git -C rg-patch-test apply --check ../incomplete-execution-v1.patch
+git -C rg-patch-test apply ../incomplete-execution-v1.patch
+python3 independent_failure_probe.py rg-patch-test
+node independent_local_ui_probe.js rg-patch-test/static/app.js rg-patch-test/evidence/expanded.jsonl
+# Undo on the disposable extraction:
+git -C rg-patch-test apply -R ../incomplete-execution-v1.patch
+```
+
+The four post-tool failure labels become `incomplete`, and the error panels no longer show a final p-value; partial evidence remains available. Use the original archive to reproduce historical evidence, not the patched copy.
+
+</details>
+
 ## Further investigations (separate from the frozen benchmark)
 
 - [Trace Explorer semantic-contract recipe](https://replicateguard-evidence.curiousbrass64.chatgpt.site/assets/northstar-semantic-contract-v3.md): 57 rejected guard spans, 73 blocked compare-tool spans and 101 rejected claim spans, overlapping across 137 original traces. [Guard query](https://replicateguard-evidence.curiousbrass64.chatgpt.site/assets/northstar-guard-query-v1-crop.png) · [Blocked-tool query](https://replicateguard-evidence.curiousbrass64.chatgpt.site/assets/northstar-blocked-tool-query-v1-crop.png) · [Claim query](https://replicateguard-evidence.curiousbrass64.chatgpt.site/assets/trace-explorer-claim-rejected-crop.png) · [Claim reconciliation](https://replicateguard-evidence.curiousbrass64.chatgpt.site/assets/remote-claim-rejected-reconciliation.json).
